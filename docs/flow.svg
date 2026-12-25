@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 260" role="img" aria-labelledby="title desc">
+<title id="title">HuoShui · 活水</title>
+<desc id="desc">Two revisions share one unchanged object. Each version can be restored independently.</desc>
+<rect width="940" height="260" rx="20" fill="#0a2430"/>
+<g fill="none" stroke-linecap="round">
+<path d="M44 72q15-13 30 0t30 0 M44 87q15-13 30 0t30 0 M44 102q15-13 30 0t30 0" stroke="#5fe6be" stroke-width="6"/>
+<path d="M590 75 C655 75 642 51 717 51 M590 75 C655 75 642 130 717 130 M590 185 C655 185 642 130 717 130 M590 185 C655 185 642 209 717 209" stroke="#42baa6" stroke-width="3"/>
+</g>
+<g font-family="system-ui,sans-serif" fill="#f2fffb">
+<text x="125" y="100" font-size="43" font-weight="700">HuoShui</text>
+<text x="44" y="160" font-size="24">Two snapshots.</text>
+<text x="44" y="194" font-size="24" fill="#75efd4">One shared copy.</text>
+<g fill="#163c48" stroke="#397481">
+<rect x="389" y="43" width="202" height="64" rx="12"/>
+<rect x="389" y="153" width="202" height="64" rx="12"/>
+<rect x="717" y="27" width="185" height="48" rx="10"/>
+<rect x="717" y="185" width="185" height="48" rx="10"/>
+<rect x="717" y="106" width="185" height="48" rx="10" fill="#16584f" stroke="#5fe6be"/>
+</g>
+<g font-size="17" text-anchor="middle">
+<text x="490" y="81">Snapshot 01</text>
+<text x="490" y="191">Snapshot 02</text>
+<g font-family="monospace">
+<text x="809" y="57">gauges.csv · 12</text>
+<text x="809" y="136" fill="#86ffdf">notes.txt</text>
+<text x="809" y="215">gauges.csv · 17</text>
+</g></g></g></svg>

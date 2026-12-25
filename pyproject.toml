@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "huoshui-snapshots"
+version = "0.1.0"
+description = "Local dataset snapshots with verified restores and a guard against source deletions"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{name = "HuoShui Contributors"}]
+dependencies = []
+keywords = ["datasets", "snapshots", "deduplication", "local-first"]
+
+[project.scripts]
+huoshui = "huoshui.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/huoshui"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/docs", "/examples", "/tools", "/*.md", "/LICENSE", "/pyproject.toml"]
+
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","I","B","UP","SIM","RUF100"]
