@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         python: ["3.12", "3.13", "3.14"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
@@ -25,6 +25,43 @@ jobs:
       - run: python tools/zipapp.py demo.pyz
       - run: python -I demo.pyz demo sample
       - run: huoshui verify sample/vault --json
+
+  macos:
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install .
+      - run: python -m unittest discover -s tests -v
+      - run: python examples/weather.py
+      - run: python tools/zipapp.py demo-3.12.pyz
+      - run: python -I demo-3.12.pyz demo sample-3.12
+      - run: huoshui verify sample-3.12/vault --json
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install .
+      - run: python -m unittest discover -s tests -v
+      - run: python examples/weather.py
+      - run: python tools/zipapp.py demo-3.13.pyz
+      - run: python -I demo-3.13.pyz demo sample-3.13
+      - run: huoshui verify sample-3.13/vault --json
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: python -m pip install .
+      - run: python -m unittest discover -s tests -v
+      - run: python examples/weather.py
+      - run: python tools/zipapp.py demo-3.14.pyz
+      - run: python -I demo-3.14.pyz demo sample-3.14
+      - run: huoshui verify sample-3.14/vault --json
 
   quality:
     runs-on: ubuntu-latest
