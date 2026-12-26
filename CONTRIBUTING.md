@@ -2,6 +2,8 @@
 
 Use synthetic inputs only. Describe expected behavior, operating system, Python version and a minimal reproducer. Never paste production paths, account IDs, snapshots or credentials.
 
+The loopback HTTPS tests use OpenSSL to generate temporary certificates. Install the OpenSSL command line tool to run them. The published application does not require the tool.
+
 From a clean checkout in an activated Python 3.12+ virtual environment:
 
 ```sh

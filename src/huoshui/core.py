@@ -5,12 +5,20 @@ import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 
+from .remote import (
+    DEFAULT_BUDGET,
+    FORMAT,
+    INDEX_LIMIT,
+    HTTPSource,
+    endpoint,
+    parse_manifest,
+)
+from .sources import LocalSource, Source
 from .storage import (
     atomic,
     canonical,
     check_node,
     clean_root,
-    component,
     digest,
     disjoint,
     existing,
@@ -18,12 +26,12 @@ from .storage import (
     object_path,
     read_json,
     require,
-    scan,
     store,
     stream,
     valid_id,
     writer,
 )
+from .tree import validate_tree
 
 
 def init(source, vault):
@@ -32,11 +40,27 @@ def init(source, vault):
     check_node(src, directory=True)
     disjoint(src, root)
     require(not os.path.lexists(root), "choose a new vault directory")
+    return initialize(root, dict(format=1, source=str(src)))
+
+
+def init_http(url, vault, *, allow_http=False, max_bytes=DEFAULT_BUDGET):
+    endpoint(url, allow_http)
+    require(type(max_bytes) is int and max_bytes > 0, "invalid byte budget")
+    return initialize(
+        clean_root(vault),
+        dict(
+            format=2, kind="http", url=url, allow_http=allow_http, max_bytes=max_bytes
+        ),
+    )
+
+
+def initialize(root, config):
+    require(not os.path.lexists(root), "choose a new vault directory")
     root.mkdir(mode=0o700, parents=True)
     for folder in ("objects", "snapshots"):
         (root / folder).mkdir()
     atomic(root / "writer.lock", b"0")
-    atomic(root / "config.json", canonical(dict(format=1, source=str(src))))
+    atomic(root / "config.json", canonical(config))
     atomic(root / "HEAD", canonical(dict(snapshot=None)))
     return {"status": "initialized"}
 
@@ -46,6 +70,17 @@ def open_vault(vault):
     for sub in ("objects", "snapshots"):
         check_node(root / sub, directory=True)
     cfg = read_json(root / "config.json")
+    if cfg.get("format") == 2:
+        require(
+            set(cfg) == {"format", "kind", "url", "allow_http", "max_bytes"}
+            and cfg["kind"] == "http"
+            and type(cfg["allow_http"]) is bool
+            and type(cfg["max_bytes"]) is int
+            and cfg["max_bytes"] > 0,
+            "bad remote configuration",
+        )
+        endpoint(cfg["url"], cfg["allow_http"])
+        return root, cfg
     require(
         cfg.get("format") == 1
         and isinstance(cfg.get("source"), str)
@@ -59,33 +94,6 @@ def head(root):
     item = read_json(root / "HEAD")
     require(set(item) == {"snapshot"}, "invalid HEAD")
     return valid_id(item["snapshot"]) if item["snapshot"] is not None else None
-
-
-def validate_tree(record):
-    dirs = record["dirs"]
-    files = record["files"]
-    require(isinstance(dirs, list) and isinstance(files, dict), "malformed tree")
-    paths = set()
-    parents = {""}
-    for path in [*dirs, *files]:
-        require(isinstance(path, str), "invalid path")
-        normalized = "/".join(component(part) for part in path.split("/"))
-        require(
-            normalized not in paths and path.rpartition("/")[0] in parents,
-            "duplicate or missing parent",
-        )
-        paths.add(normalized)
-        if path not in files:
-            parents.add(path)
-    for meta in files.values():
-        require(
-            isinstance(meta, dict)
-            and set(meta) == {"sha256", "size"}
-            and type(meta["size"]) is int
-            and meta["size"] >= 0,
-            "invalid object metadata",
-        )
-        valid_id(meta["sha256"])
 
 
 def snapshot(root, key):
@@ -118,14 +126,13 @@ def select(root, key):
     raise ValueError("unpublished snapshot")
 
 
-def inventory(root):
-    sigs, dirs = scan(root)
-    files = {}
-    for name, sig in sigs.items():
-        key, size = stream(root / name, expected=sig)
-        files[name] = dict(sha256=key, size=size)
-    require((sigs, dirs) == scan(root), "source changed during scan")
-    return files, dirs, sigs
+def manifest(source):
+    files, dirs = LocalSource(clean_root(source)).index()
+    document = dict(format=FORMAT, files=files, dirs=dirs)
+    encoded = canonical(document)
+    require(len(encoded) <= INDEX_LIMIT, "manifest exceeds 8 MiB")
+    parse_manifest(encoded, sum(m["size"] for m in files.values()))
+    return document
 
 
 def changes(old, files, dirs):
@@ -143,12 +150,26 @@ def changes(old, files, dirs):
 
 def sync(vault, *, dry_run=False, accept_removals=None):
     root, src = open_vault(vault)
-    src = clean_root(src)
-    disjoint(src, root)
+    if isinstance(src, dict):
+        provider = HTTPSource(
+            src["url"], allow_http=src["allow_http"], max_bytes=src["max_bytes"]
+        )
+    else:
+        src = clean_root(src)
+        disjoint(src, root)
+        provider = LocalSource(src)
+    return capture(root, provider, dry_run=dry_run, accept_removals=accept_removals)
+
+
+def capture(vault, provider: Source, *, dry_run=False, accept_removals=None):
+    """Capture a trusted caller-supplied provider into an initialized vault."""
+    root, _ = open_vault(vault)
     with writer(root):
         prev = head(root)
         old = snapshot(root, prev) if prev else dict(files={}, dirs=[])
-        files, dirs, sigs = inventory(src)
+        files, dirs = provider.index()
+        validate_tree(dict(files=files, dirs=dirs))
+        require(dirs == sorted(dirs), "directories must be sorted")
         delta = changes(old, files, dirs)
         token = digest(canonical(dict(parent=prev, files=files, dirs=dirs)))
         result = dict(
@@ -175,10 +196,10 @@ def sync(vault, *, dry_run=False, accept_removals=None):
             key = meta["sha256"]
             if key in seen:
                 continue
-            if store(root, src / name, sigs[name], key, meta["size"]):
+            if store(root, provider, name, key, meta["size"]):
                 result["stored_bytes"] += meta["size"]
             seen.add(key)
-        require(scan(src) == (sigs, dirs), "source changed before publication")
+        provider.confirm()
         if prev and not any(delta.values()):
             return dict(result, status="unchanged")
         rec = dict(
@@ -238,7 +259,8 @@ def restore(vault, destination, *, key=None):
     root, src = open_vault(vault)
     dest = clean_root(destination)
     disjoint(dest, root)
-    disjoint(dest, src)
+    if isinstance(src, Path):
+        disjoint(dest, src)
     require(not os.path.lexists(dest), "restore requires a new destination")
     selected, rec = select(root, key)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -256,7 +278,7 @@ def restore(vault, destination, *, key=None):
                 f.flush()
                 os.fsync(f.fileno())
         require(
-            inventory(output)[:2] == (rec["files"], rec["dirs"]),
+            LocalSource(output).index() == (rec["files"], rec["dirs"]),
             "restore read-back failed",
         )
         require(not os.path.lexists(dest), "destination appeared during restore")

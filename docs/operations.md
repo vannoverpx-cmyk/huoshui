@@ -1,5 +1,9 @@
 # Operating HuoShui
 
+## Upgrading from 0.1
+
+Local vaults keep their original configuration and snapshot format. Verify and back up the vault before upgrading. Use a separate new vault for each remote source. Remote vault configuration requires 0.2 or later. See [HTTP(S) sources](providers.md) for the wire format and limits. Both verify and restore read locally.
+
 ## Unattended capture
 
 Start with a copy of a quiet, non-sensitive folder. Initialize once. For a scheduled job, select the Python executable in your virtual environment and pass these arguments, using the full path to the vault.
@@ -30,7 +34,7 @@ A failed write can leave a staging file, an unreferenced object or an unpublishe
 
 ### Storage budget
 
-Allow space for every distinct file revision, full snapshot manifests, the largest new file and a complete restore. The vault grows even if you remove files from the source. Files are read in 1 MiB chunks. Metadata scales with path count. Small edits to a large archive require a new copy of the entire archive.
+Allow space for every distinct file revision, full snapshot manifests, the largest new file and a complete restore. The vault grows even if you remove files from the source. Files are streamed in blocks of at most 1 MiB. Remote manifests are held in memory. Metadata scales with path count. Small edits to a large archive require a new copy of the entire archive.
 
 ## 定时与故障处理
 

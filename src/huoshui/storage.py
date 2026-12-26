@@ -212,16 +212,14 @@ def existing(root, key, size):
     )
 
 
-def store(root, path, sig, key, size):
+def store(root, provider, name, key, size):
     target = object_path(root, key)
     if os.path.lexists(target):
         existing(root, key, size)
         return False
     with staged(target.parent) as tmp:
         with tmp.open("wb") as out:
-            require(
-                stream(path, out, sig) == (key, size), "source changed while copying"
-            )
+            provider.copy_to(name, out)
             out.flush()
             os.fsync(out.fileno())
         require(stream(tmp) == (key, size), "staged bytes failed verification")

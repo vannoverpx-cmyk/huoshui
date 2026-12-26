@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "huoshui-snapshots"
-version = "0.1.0"
-description = "Local dataset snapshots with verified restores and a guard against source deletions"
+version = "0.2.0"
+description = "Local and HTTP(S) dataset snapshots with verified restores and a guard against source deletions"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from . import __version__, core
-from .storage import VaultError, clean_root, require
+from .storage import VaultError, clean_root, component, require
 
 
 def demo(folder):
@@ -36,13 +36,15 @@ def demo(folder):
 
 def parser():
     top = argparse.ArgumentParser(
-        prog="huoshui", description="Verified local dataset snapshots."
+        prog="huoshui", description="Verified local and HTTP(S) dataset snapshots."
     )
     top.add_argument("--version", action="version", version=f"huoshui {__version__}")
     sub = top.add_subparsers(dest="command", required=True)
     for name, help_text, args in [
         ("demo", "run a synthetic two-version example", "folder"),
         ("init", "bind a folder to a new vault", "source vault"),
+        ("init-http", "bind a trusted manifest URL to a new vault", "url vault"),
+        ("manifest", "print a shareable manifest of a public folder", "source"),
         ("sync", "publish a changed dataset", "vault"),
         ("status", "show the current snapshot", "vault"),
         ("history", "list published snapshots, newest first", "vault"),
@@ -51,7 +53,23 @@ def parser():
     ]:
         p = sub.add_parser(name, help=help_text)
         for arg in args.split():
-            p.add_argument(arg, type=Path)
+            p.add_argument(arg, type=str if arg == "url" else Path)
+        if name == "manifest":
+            p.add_argument(
+                "--output", type=Path, help="create a new UTF-8 file outside the source"
+            )
+        if name == "init-http":
+            p.add_argument(
+                "--allow-http",
+                action="store_true",
+                help="allow cleartext HTTP for a trusted test server",
+            )
+            p.add_argument(
+                "--max-bytes",
+                type=int,
+                default=core.DEFAULT_BUDGET,
+                help="maximum logical dataset bytes (default 10 GiB)",
+            )
         p.add_argument("--json", action="store_true", help="emit one JSON object")
         if name == "sync":
             group = p.add_mutually_exclusive_group()
@@ -77,6 +95,12 @@ def dispatch(a):
         return demo(a.folder)
     if a.command == "init":
         return core.init(a.source, a.vault)
+    if a.command == "init-http":
+        return core.init_http(
+            a.url, a.vault, allow_http=a.allow_http, max_bytes=a.max_bytes
+        )
+    if a.command == "manifest":
+        return core.manifest(a.source)
     if a.command == "sync":
         return core.sync(a.vault, dry_run=a.dry_run, accept_removals=a.accept_removals)
     if a.command == "restore":
@@ -115,6 +139,25 @@ def main(argv=None):
     args = parser().parse_args(argv)
     try:
         result = dispatch(args)
+        if args.command == "manifest":
+            data = core.canonical(result)
+            if args.output is None:
+                if hasattr(sys.stdout, "buffer"):
+                    sys.stdout.buffer.write(data)
+                else:
+                    print(data.decode().rstrip())
+            else:
+                parent = clean_root(args.output.parent)
+                component(args.output.name)
+                dest = parent / args.output.name
+                require(
+                    not dest.is_relative_to(clean_root(args.source)),
+                    "write the manifest outside the source",
+                )
+                with dest.open("xb") as out:
+                    out.write(data)
+                print(json.dumps({"status": "exported", "files": len(result["files"])}))
+            return 0
     except (
         VaultError,
         OSError,

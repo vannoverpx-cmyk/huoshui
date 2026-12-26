@@ -4,7 +4,7 @@ All control files are canonical UTF-8 JSON with sorted keys, compact separators 
 
 ```text
 vault/
-  config.json        format and absolute local source path
+  config.json        format 1 local path or format 2 HTTP(S) origin and limits
   writer.lock        byte used by the OS writer lock
   HEAD               {"snapshot":null} or the latest manifest ID
   snapshots/<id>.json
@@ -15,7 +15,7 @@ A manifest records format, creation time in UTC, previous manifest ID or null, r
 
 ## Writer protocol
 
-1. Take an OS lock. Check the current manifest, capture file identities, hash content and compare a second inventory.
+1. Take an OS lock. For HTTP(S), read the remote manifest and fetch it again after staging. For a local source, check the current manifest, capture file identities, hash content and compare a second inventory.
 2. Return a preview or block unapproved removals before storing anything.
 3. Verify existing objects. Stage new ones, flush and re-read them, then rename into place.
 4. Recheck the source inventory. Write and validate the manifest, then replace HEAD in the same directory. An unchanged tree reuses its snapshot.

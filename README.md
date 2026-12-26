@@ -6,25 +6,41 @@ A lab revises a measurement from 12 to 17. The file is the same length. Its time
 
 ![Two snapshots share the same unchanged notes object](docs/flow.svg)
 
-**0.1.0** · Local directories · Python 3.12+ · Standard library at runtime · No network, credentials or telemetry
+**0.2.0** · Local folders and HTTP(S) manifests · Python 3.12+ · Standard library at runtime · Offline local mode · No telemetry
 
 ## Try it in one minute
 
-Download `huoshui-0.1.0.pyz` from **Releases**. In a directory where `water-demo` does not exist, run
+Download `huoshui-0.2.0.pyz` from **Releases**. In a directory where `water-demo` does not exist, run
 
 ```sh
-python huoshui-0.1.0.pyz demo water-demo
-python huoshui-0.1.0.pyz verify water-demo/vault
+python huoshui-0.2.0.pyz demo water-demo
+python huoshui-0.2.0.pyz verify water-demo/vault
 ```
 
 Open `water-demo/incoming/gauges.csv` and `water-demo/restored/gauges.csv`. You should see **17** and **12**. Two versions of two files occupy three content objects. The example only creates synthetic data. On Windows, substitute `py -3.13` for `python` if necessary.
+
+## Try a remote dataset
+
+These commands contact GitHub for two synthetic rainfall files. No account is needed. The URL points to a **manifest**, not an arbitrary web page.
+
+~~~sh
+python huoshui-0.2.0.pyz init-http https://raw.githubusercontent.com/vannoverpx-cmyk/huoshui/v0.2.0/examples/rain/manifest.json rain-vault
+python huoshui-0.2.0.pyz sync rain-vault --dry-run --json
+python huoshui-0.2.0.pyz sync rain-vault
+python huoshui-0.2.0.pyz verify rain-vault
+python huoshui-0.2.0.pyz restore rain-vault rain-copy
+~~~
+
+Run sync again to reuse both objects without requesting their payloads. The manifest is rechecked before publication. If a body is incomplete, a digest differs or the source changes mid-transfer, the previous snapshot stays current. Restore works offline.
+
+[Publish your own manifest, run a local HTTP demo or implement a Python source](docs/providers.md). HTTPS is the default. Only enable cleartext for trusted test networks. Use public, secret-free URLs. Local 0.1 vaults continue to work without migration.
 
 ## Put your own folder under version control
 
 Install the wheel from Releases in an active virtual environment, or run `python -m pip install .` from a source checkout. The example assumes an existing folder named `readings`. Use separate paths and choose a **new** vault and restore directory.
 
 ```sh
-python -m pip install --no-deps ./huoshui_snapshots-0.1.0-py3-none-any.whl
+python -m pip install --no-deps ./huoshui_snapshots-0.2.0-py3-none-any.whl
 huoshui init readings readings-vault
 huoshui sync readings-vault --dry-run --json
 huoshui sync readings-vault
@@ -48,9 +64,9 @@ Replace `REVIEW` with that exact value. It covers the previous snapshot and the 
 
 ## Operating model
 
-| Property | Behavior in 0.1 |
+| Property | Behavior in 0.2 |
 |---|---|
-| Incremental storage | One object per distinct file content. Every sync reads the source and verifies reused objects. Budget for full reads. |
+| Incremental storage | One object per distinct file content. Local scans read every file. Remote sync only fetches missing content. Reused objects are verified. |
 | Publication | Objects and manifests are staged first. A single atomic HEAD replacement publishes a snapshot. |
 | Concurrency | One cooperative writer per local vault. Readers follow committed history. |
 | Recovery | Restore into a new path, verify all output bytes, then publish the directory. |
@@ -64,4 +80,4 @@ Replace `REVIEW` with that exact value. It covers the previous snapshot and the 
 
 [Contributing](CONTRIBUTING.md) · [Example](examples/weather.py) · [Changelog](CHANGELOG.md) · [Apache-2.0](LICENSE)
 
-The project is independent of any cloud provider. The first release has no cloud integrations. Please use synthetic reproductions and keep vaults and personal logs out of issues.
+The project is independent of any cloud provider. The HTTP provider uses static manifests. There are no proprietary cloud adapters. Please use synthetic reproductions and keep vaults and personal logs out of issues.

@@ -16,6 +16,15 @@ if __name__ == "__main__":
 
         add("__main__.py", b"from huoshui.cli import main\nraise SystemExit(main())\n")
         add("LICENSE", (root / "LICENSE").read_bytes())
-        for name in ("__init__", "__main__", "cli", "core", "storage"):
+        for name in (
+            "__init__",
+            "__main__",
+            "cli",
+            "core",
+            "storage",
+            "remote",
+            "sources",
+            "tree",
+        ):
             member = f"huoshui/{name}.py"
             add(member, (root / "src" / member).read_bytes())

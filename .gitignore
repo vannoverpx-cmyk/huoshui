@@ -14,6 +14,10 @@
 !/tests/test_*.py
 !/examples/
 !/examples/*.py
+!/examples/rain/
+!/examples/rain/manifest.json
+!/examples/rain/gauges.csv
+!/examples/rain/units.txt
 !/tools/
 !/tools/*.py
 !/docs/
