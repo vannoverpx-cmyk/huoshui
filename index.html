@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HuoShui · Versioned dataset snapshots</title><meta name="description" content="Save versions of a folder or a remote dataset. Verify each file with SHA-256 and restore older snapshots offline."><meta property="og:image" content="https://vannoverpx-cmyk.github.io/huoshui/cover.png"><meta property="og:title" content="HuoShui · Versioned dataset snapshots"><meta property="og:description" content="Save versions of a folder or a remote dataset. Verify each file with SHA-256 and restore older snapshots offline.">
+<link rel="alternate" hreflang="en" href="https://vannoverpx-cmyk.github.io/huoshui/"><link rel="alternate" hreflang="zh-CN" href="https://vannoverpx-cmyk.github.io/huoshui/zh.html">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"></head>
+<body><header><nav class="wrap"><a class="brand" href="#"><img width="34" height="34" src="mark.svg" alt="">HuoShui</a>
+<a class="hide" href="#demo">Replay</a><a class="hide" href="#bench">Benchmarks</a><a href="https://github.com/vannoverpx-cmyk/huoshui/blob/main/README.md">Docs</a><a href="https://github.com/vannoverpx-cmyk/huoshui">GitHub ↗</a><a href="zh.html">中文</a></nav>
+<div class="hero"><img class="waves" alt="" src="waves.svg"><div class="wrap">
+<small>V0.2.0　 /　 PYTHON 3.12+　 /　 APACHE 2.0</small>
+<h1>Update the data.<br>Keep the history.</h1><p>Save versions of a folder or a remote dataset. Verify each file with SHA-256 and restore older snapshots offline.</p>
+<div class="actions"><a class="button" href="#start">Get started ↓</a><a href="https://github.com/vannoverpx-cmyk/huoshui/releases/tag/v0.2.0">Download v0.2.0 ↗</a></div></div></div></header>
+<main class="wrap"><section class="split" id="demo"><div><b>01　/　CLI REPLAY</b>
+<h2>From 12 to 17 mm<br>and back again.</h2>
+<p>A rainfall reading changes without changing the file size. Watch HuoShui capture the edit, reuse the notes and recover the original in a separate folder.</p>
+<button id="toggle" data-start="Play replay" data-stop="Stop replay" aria-controls="screen">Play replay ▷</button>
+<p><a href="demo.gif">Open GIF</a> · Real CLI output, edited timing and shortened IDs.</p></div>
+<img id="screen" src="poster.png" alt="Two snapshots share one unchanged object. The restored CSV reads 12."></section>
+<section id="bench"><b>02　/　LOOPBACK HTTP</b>
+<h2>One changed file. One file fetched.</h2>
+<p>File payload transferred per sync for 1,024 synthetic files of 10 MiB each.</p>
+<div class="metrics"><article>First sync<strong>10 GiB</strong>1024 GET · 65.523 s</article><article>One file revised<strong>10 MiB</strong>1 GET · 14.522 s</article><article>No changes<strong>0 B</strong>0 GET · 14.822 s</article></div>
+<aside>GET counts exclude manifests. Each run also read 223,164 bytes of manifests. Local verification still takes time. One Windows run, excluding protocol overhead. Results depend on hardware and workload. <a href="https://github.com/vannoverpx-cmyk/huoshui/blob/main/docs/benchmarks.md">Reproduce the test ↗</a></aside></section>
+<section id="start"><b>03　/　QUICK START</b><h2>Try it offline.</h2>
+<p><a href="https://github.com/vannoverpx-cmyk/huoshui/releases/tag/v0.2.0">Download the .pyz and check SHA256SUMS</a>. In a folder without water-demo, run these commands using Python 3.12–3.14.</p>
+<pre>python huoshui-0.2.0.pyz demo water-demo
+python huoshui-0.2.0.pyz verify water-demo/vault</pre>
+<p>Compare incoming/gauges.csv (17) with restored/gauges.csv (12) inside water-demo. No account or network needed.</p>
+<aside>Trusted folders and static HTTP(S) manifests only. Keep an independent backup. No encryption, automatic pruning or built-in scheduler.</aside>
+<a href="https://github.com/vannoverpx-cmyk/huoshui/blob/main/docs/providers.md">Connect a remote dataset →</a></section></main>
+<footer><div class="wrap"><a class="brand" href="#">HuoShui ↑</a><a href="https://github.com/vannoverpx-cmyk/huoshui/issues">Issues</a><a href="https://github.com/vannoverpx-cmyk/huoshui/blob/main/SECURITY.md">Security</a><a href="https://github.com/vannoverpx-cmyk/huoshui/blob/main/LICENSE">Apache 2.0</a></div></footer>
+<script src="play.js"></script></body></html>

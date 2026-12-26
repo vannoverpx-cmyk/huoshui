@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>活水 HuoShui · 数据集增量更新与历史恢复</title><meta name="description" content="为本地目录或远程数据集保存历史版本。逐文件校验 SHA-256，离线恢复任何已保存的快照。"><meta property="og:image" content="https://vannoverpx-cmyk.github.io/huoshui/cover.png"><meta property="og:title" content="活水 HuoShui · 数据集增量更新与历史恢复"><meta property="og:description" content="为本地目录或远程数据集保存历史版本。逐文件校验 SHA-256，离线恢复任何已保存的快照。">
+<link rel="alternate" hreflang="en" href="https://vannoverpx-cmyk.github.io/huoshui/"><link rel="alternate" hreflang="zh-CN" href="https://vannoverpx-cmyk.github.io/huoshui/zh.html">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"></head>
+<body><header><nav class="wrap"><a class="brand" href="#"><img width="34" height="34" src="mark.svg" alt="">HuoShui</a>
+<a class="hide" href="#demo">演示</a><a class="hide" href="#bench">基准</a><a href="https://github.com/vannoverpx-cmyk/huoshui/blob/main/README.zh-CN.md">文档</a><a href="https://github.com/vannoverpx-cmyk/huoshui">GitHub ↗</a><a href="index.html">EN</a></nav>
+<div class="hero"><img class="waves" alt="" src="waves.svg"><div class="wrap">
+<small>V0.2.0　 /　 PYTHON 3.12+　 /　 APACHE 2.0</small>
+<h1>数据持续更新，<br>历史随时可回。</h1><p>为本地目录或远程数据集保存历史版本。逐文件校验 SHA-256，离线恢复任何已保存的快照。</p>
+<div class="actions"><a class="button" href="#start">快速开始 ↓</a><a href="https://github.com/vannoverpx-cmyk/huoshui/releases/tag/v0.2.0">下载 v0.2.0 ↗</a></div></div></div></header>
+<main class="wrap"><section class="split" id="demo"><div><b>01　/　终端回放</b>
+<h2>从 12 到 17 毫米，<br>再找回最初的读数。</h2>
+<p>雨量读数变了，文件大小没变。看活水如何识别修订、复用说明文件，并将旧读数恢复到独立目录。</p>
+<button id="toggle" data-start="播放演示" data-stop="停止演示" aria-controls="screen">播放演示 ▷</button>
+<p><a href="demo.gif">打开动图</a> · 真实命令输出，调整播放节奏，缩短标识符。</p></div>
+<img id="screen" src="poster.png" alt="两个快照共用未变对象，恢复后读数为 12。"></section>
+<section id="bench"><b>02　/　本机 HTTP 实测</b>
+<h2>只改一件，就只下载一件。</h2>
+<p>1,024 个合成文件，每个 10 MiB。以下为各次同步传输的文件正文。</p>
+<div class="metrics"><article>首次同步<strong>10 GiB</strong>1024 GET · 65.523 s</article><article>修改一个文件<strong>10 MiB</strong>1 GET · 14.522 s</article><article>无变化<strong>0 B</strong>0 GET · 14.822 s</article></div>
+<aside>GET 次数仅统计数据文件。每轮另读 223,164 字节的清单，未计协议开销。即使没有更新，仍需本地校验。耗时来自单次 Windows 实验，会因设备和负载而异。 <a href="https://github.com/vannoverpx-cmyk/huoshui/blob/main/docs/benchmarks.md">复现实验 ↗</a></aside></section>
+<section id="start"><b>03　/　快速开始</b><h2>一分钟离线体验。</h2>
+<p><a href="https://github.com/vannoverpx-cmyk/huoshui/releases/tag/v0.2.0">下载 .pyz 并核对 SHA256SUMS</a>。使用 Python 3.12 至 3.14，在尚无 water-demo 的目录运行以下命令。</p>
+<pre>python huoshui-0.2.0.pyz demo water-demo
+python huoshui-0.2.0.pyz verify water-demo/vault</pre>
+<p>对比 water-demo 内的 incoming/gauges.csv（17）与 restored/gauges.csv（12）。体验无需账号或网络。</p>
+<aside>适用于可信本地目录和静态 HTTP(S) 清单。请保留独立备份。当前无加密、自动清理或内置调度功能。</aside>
+<a href="https://github.com/vannoverpx-cmyk/huoshui/blob/main/docs/providers.md">接入远程数据集 →</a></section></main>
+<footer><div class="wrap"><a class="brand" href="#">HuoShui ↑</a><a href="https://github.com/vannoverpx-cmyk/huoshui/issues">Issues</a><a href="https://github.com/vannoverpx-cmyk/huoshui/blob/main/SECURITY.md">安全</a><a href="https://github.com/vannoverpx-cmyk/huoshui/blob/main/LICENSE">Apache 2.0</a></div></footer>
+<script src="play.js"></script></body></html>
