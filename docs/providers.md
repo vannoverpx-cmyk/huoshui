@@ -72,6 +72,7 @@ import hashlib
 from pathlib import Path
 from huoshui import core
 
+
 class Instrument:
     data = b"17\n"
 
@@ -84,6 +85,7 @@ class Instrument:
 
     def confirm(self):
         pass  # The sample bytes are immutable.
+
 
 Path("input").mkdir()
 core.init("input", "archive")
