@@ -23,3 +23,13 @@
 !/docs/
 !/docs/*.md
 !/docs/*.svg
+
+!/site/
+!/site/*.html
+!/site/*.svg
+!/site/style.css
+!/site/play.js
+!/site/cover.png
+!/site/poster.png
+!/site/demo.gif
+!/site/.nojekyll

@@ -1,12 +1,22 @@
 # HuoShui · 活水
 
-**Keep a recoverable history of a changing folder.** [简体中文](README.zh-CN.md) · [Safety](SECURITY.md) · [Vault format](docs/format.md) · [Roadmap](ROADMAP.md)
+[Website](https://vannoverpx-cmyk.github.io/huoshui/) · [简体中文](README.zh-CN.md) · [Download v0.2.0](https://github.com/vannoverpx-cmyk/huoshui/releases/tag/v0.2.0) · [Safety](SECURITY.md) · [Vault format](docs/format.md) · [Roadmap](ROADMAP.md)
 
-A lab revises a measurement from 12 to 17. The file is the same length. Its timestamp may even be unchanged. HuoShui reads the bytes, saves the revision, and lets you recover yesterday’s reading into a separate folder.
+![HuoShui · Keep your datasets flowing](site/cover.png)
 
-![Two snapshots share the same unchanged notes object](docs/flow.svg)
+**Update the data. Keep the history.** Capture local folders or HTTP(S) datasets with a manifest. Reuse verified files, check SHA-256 and restore an earlier snapshot offline into a separate directory.
 
-**0.2.0** · Local folders and HTTP(S) manifests · Python 3.12+ · Standard library at runtime · Offline local mode · No telemetry
+Python 3.12+ · Windows / Linux / macOS · Standard library at runtime · Apache 2.0 · No telemetry
+
+## A 10 GiB dataset with a 10 MiB change
+
+In our loopback HTTP test, revising one of 1,024 files transferred only its 10 MiB body. Repeating the sync fetched zero file bodies. Each run also read 223,164 manifest bytes and verified local objects. [Results and reproducible benchmarks](docs/benchmarks.md)
+
+## A revision with the same file size
+
+A rainfall reading changes from 12 to 17 mm. HuoShui detects the edit, reuses the notes and restores the first reading. [Play with controls](https://vannoverpx-cmyk.github.io/huoshui/#demo) · [Static frame](site/poster.png)
+
+![Released CLI output replay with shortened IDs and edited timing](site/demo.gif)
 
 ## Try it in one minute
 

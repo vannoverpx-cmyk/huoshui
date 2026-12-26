@@ -1,12 +1,22 @@
 # 活水 · HuoShui
 
-**为持续变化的本地目录保存可核验、可恢复的历史版本。** [English](README.md) · [安全边界](SECURITY.md) · [版本规划](ROADMAP.md)
+[中文官网](https://vannoverpx-cmyk.github.io/huoshui/zh.html) · [English](README.md) · [下载 v0.2.0](https://github.com/vannoverpx-cmyk/huoshui/releases/tag/v0.2.0) · [安全边界](SECURITY.md) · [路线图](ROADMAP.md)
 
-实验室把一次观测值从 12 修订为 17。文件长度没变，时间戳也可能相同。活水按内容识别变化，保存新版本，同时允许你把旧读数恢复到另一个目录。
+![活水 · 数据集快照](site/cover.png)
 
-![两个版本共用一份没有变化的说明文件](docs/flow.svg)
+**数据持续更新，历史随时可回。** 为本地目录和支持清单的 HTTP(S) 数据集保存快照。复用已校验的文件，逐件核对 SHA-256，离线恢复到独立目录。
 
-**0.2.0** · Python 3.12 及以上 · 运行时仅用标准库 · 本地模式无需网络 · 无遥测
+Python 3.12+ · Windows / Linux / macOS · 运行时仅需标准库 · Apache 2.0 · 无遥测
+
+## 10 GiB 的数据，只修改了 10 MiB
+
+本机 HTTP 实验中，1,024 个文件只改一件，第二轮只传这件的 10 MiB 正文。第三轮无变化，正文传输为零。每轮另读 223,164 字节清单，仍需本地校验。[查看实测与复现脚本](docs/benchmarks.md)
+
+## 一次等长修订
+
+雨量从 12 毫米修订为 17 毫米。活水识别内容变化、复用说明文件，并恢复第一版。[播放可停止的演示](https://vannoverpx-cmyk.github.io/huoshui/zh.html#demo) · [静态图](site/poster.png)
+
+![正式版终端输出回放，时间经调整，标识符已缩短](site/demo.gif)
 
 ## 一分钟体验
 
