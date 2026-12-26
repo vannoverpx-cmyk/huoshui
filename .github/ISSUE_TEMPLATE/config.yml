@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private security report / 私密报告
+    url: https://github.com/vannoverpx-cmyk/huoshui/security/advisories/new
+    about: Report vulnerabilities privately. 安全漏洞请勿公开。
+  - name: Questions and use cases / 问答与使用场景
+    url: https://github.com/vannoverpx-cmyk/huoshui/discussions
+    about: Ask for help using synthetic examples. 请使用模拟数据。

@@ -2,6 +2,7 @@
 
 import os
 import tempfile
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from .remote import (
     FORMAT,
     INDEX_LIMIT,
     HTTPSource,
+    TemporaryHTTPError,
     endpoint,
     parse_manifest,
 )
@@ -148,7 +150,8 @@ def changes(old, files, dirs):
     )
 
 
-def sync(vault, *, dry_run=False, accept_removals=None):
+def sync(vault, *, dry_run=False, accept_removals=None, retries=0):
+    require(type(retries) is int and 0 <= retries <= 3, "retries must be 0 through 3")
     root, src = open_vault(vault)
     if isinstance(src, dict):
         provider = HTTPSource(
@@ -158,7 +161,18 @@ def sync(vault, *, dry_run=False, accept_removals=None):
         src = clean_root(src)
         disjoint(src, root)
         provider = LocalSource(src)
-    return capture(root, provider, dry_run=dry_run, accept_removals=accept_removals)
+    attempt = 0
+    while True:
+        try:
+            return capture(
+                root, provider, dry_run=dry_run, accept_removals=accept_removals
+            )
+        except TemporaryHTTPError:
+            if attempt >= retries:
+                raise
+            # capture has unwound the writer lock. Re-index on every attempt.
+            time.sleep(2**attempt)
+            attempt += 1
 
 
 def capture(vault, provider: Source, *, dry_run=False, accept_removals=None):

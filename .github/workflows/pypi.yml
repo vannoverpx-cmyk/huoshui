@@ -1,0 +1,54 @@
+name: Verify or publish the audited 0.2.0 packages
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish 0.2.0 to PyPI after verification (irreversible)
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify the original GitHub release
+        run: |
+          set -eu
+          mkdir dist
+          cd dist
+          base=https://github.com/vannoverpx-cmyk/huoshui/releases/download/v0.2.0
+          curl --proto '=https' --proto-redir '=https' -fsSL "$base/huoshui_snapshots-0.2.0-py3-none-any.whl" -o package.whl
+          curl --proto '=https' --proto-redir '=https' -fsSL "$base/huoshui_snapshots-0.2.0.tar.gz" -o package.tar.gz
+          echo '09b53b99453f965dc85960b26da4977f15207bb288f92542b59b2c9ae7b3bbc9  package.whl' | sha256sum -c -
+          echo '45a394238abfb1f5b79aafc849c148075f577131dbcdded4d10678e5efc3060a  package.tar.gz' | sha256sum -c -
+          mv package.whl huoshui_snapshots-0.2.0-py3-none-any.whl
+          python3 -m venv ../smoke
+          ../smoke/bin/python -m pip install --no-index --no-deps ./*.whl
+          ../smoke/bin/huoshui demo ../sample
+          ../smoke/bin/huoshui verify ../sample/vault
+  publish:
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - name: Fetch only pinned distributions
+        run: |
+          set -eu
+          mkdir dist
+          cd dist
+          base=https://github.com/vannoverpx-cmyk/huoshui/releases/download/v0.2.0
+          for file in huoshui_snapshots-0.2.0-py3-none-any.whl huoshui_snapshots-0.2.0.tar.gz
+          do
+            curl --proto '=https' --proto-redir '=https' -fsSL "$base/$file" -o "$file"
+          done
+          echo '09b53b99453f965dc85960b26da4977f15207bb288f92542b59b2c9ae7b3bbc9  huoshui_snapshots-0.2.0-py3-none-any.whl' | sha256sum -c -
+          echo '45a394238abfb1f5b79aafc849c148075f577131dbcdded4d10678e5efc3060a  huoshui_snapshots-0.2.0.tar.gz' | sha256sum -c -
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086

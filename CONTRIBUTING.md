@@ -23,3 +23,9 @@ The repository ignores unrecognized files by default. Review the staged diff and
 ## Release checklist
 
 Build from a clean tag. Inspect wheel, source distribution and zipapp member lists and file contents for private information. Run tests against the installed wheel outside the checkout, smoke-test the zipapp and verify checksums. Publish the artifacts and SHA256SUMS through GitHub Releases only after CI passes.
+
+## Triage and review
+
+Read [the maintainer guide](MAINTAINERS.md). Use the issue forms for reproducible bugs or proposals. Use Discussions for support. Please disclose significant AI assistance and check generated code before submitting. Keep identifying information out of examples.
+
+The manual PyPI workflow is limited to checksum-pinned v0.2.0 packages. Run with publishing disabled to verify the artifacts. A publication needs an authorized project maintainer and a configured trusted publisher. Do not upload development builds or add credentials to this repository.

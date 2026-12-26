@@ -1,0 +1,18 @@
+name: Feature request / 功能建议
+description: Explain a dataset workflow and its constraints. 描述需求和边界。
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What workflow is difficult today? / 当前困难
+      description: Use synthetic details only. Omit real data and identifiers.
+    validations:
+      required: true
+  - type: textarea
+    id: criterion
+    attributes:
+      label: What would a safe result look like? / 期望结果
+      description: Include one failure case and what should remain unchanged.
+    validations:
+      required: true

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "huoshui-snapshots"
-version = "0.2.0"
+version = "0.3.0.dev0"
 description = "Local and HTTP(S) dataset snapshots with verified restores and a guard against source deletions"
 readme = "README.md"
 license = "Apache-2.0"
@@ -13,6 +13,12 @@ requires-python = ">=3.12"
 authors = [{name = "HuoShui Contributors"}]
 dependencies = []
 keywords = ["datasets", "snapshots", "deduplication", "local-first"]
+
+[project.urls]
+Homepage = "https://vannoverpx-cmyk.github.io/huoshui/"
+Source = "https://github.com/vannoverpx-cmyk/huoshui"
+Issues = "https://github.com/vannoverpx-cmyk/huoshui/issues"
+Changelog = "https://github.com/vannoverpx-cmyk/huoshui/blob/main/CHANGELOG.md"
 
 [project.scripts]
 huoshui = "huoshui.cli:main"

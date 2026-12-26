@@ -1,6 +1,6 @@
 # Security policy
 
-Only the latest tagged release is maintained during 0.x. Report security-sensitive defects using GitHub private vulnerability reporting if available. If unavailable, open a minimal issue requesting a private channel without exploit details, paths, secrets or data.
+Only the latest tagged release is maintained during 0.x. Report security-sensitive defects using [private vulnerability reporting](https://github.com/vannoverpx-cmyk/huoshui/security/advisories/new). If unavailable, open a minimal issue requesting a private channel without exploit details, paths, secrets or data.
 
 ## Remote origins
 

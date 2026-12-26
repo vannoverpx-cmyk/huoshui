@@ -1,12 +1,12 @@
-# Roadmap
+# Roadmap · 路线图
 
-Shipped: local versioned snapshots (0.1), a read-only provider protocol and HTTP(S) manifest synchronization (0.2).
+Released [0.1 and 0.2](CHANGELOG.md) support local snapshots, a read-only source protocol and HTTP(S) manifests. Current development priorities follow observed connection failures and the need to protect historical snapshots.
 
-| Stage | Goal | Acceptance question |
+| Stage | Work | Acceptance |
 |---|---|---|
-| 0.3 | Optional cloud adapters | Can a clean installation authenticate without bundled credentials or private provider code? |
-| 0.4 | Retention planning and isolated recovery | Can a preview prove ownership and protect all referenced data after interruption? |
-| 0.5 | Scheduling helpers and private reports | Can a failed run be diagnosed offline without publishing user data? |
-| Later | Further providers and a desktop interface | Can every action explain its scope and be safely cancelled? |
+| 0.3 | Bounded retry and noninteractive runs | Transient errors can recover. Permanent errors, removal review and cancellation stop safely. Preserve the last published snapshot. |
+| 0.4 | Retention planning | Prove ownership and reachability in a read-only plan, including interrupted runs. |
+| 0.5 | Optional provider adapters | Keep credentials out of repositories, commands and reports. |
+| Later | Scheduling helpers and accessible desktop controls | Explain scope, offline diagnosis and cancellation. |
 
-These are design goals. Destructive features require separate opt-in, simulated failures and provider-specific review. No cloud client, scheduled service, upload, auto-delete or account integration ships in 0.2.
+These are proposals. No scheduler, automatic pruning or authenticated cloud adapter ships in 0.2. Requests and failure reports are welcome in [Discussions](https://github.com/vannoverpx-cmyk/huoshui/discussions).

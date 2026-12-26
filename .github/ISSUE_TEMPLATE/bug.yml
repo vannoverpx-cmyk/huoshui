@@ -1,0 +1,27 @@
+name: Reproducible defect / 缺陷
+description: Report incorrect behavior with a small synthetic example. 用小样复现。
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Never post vaults, logs, real paths, signed URLs or credentials. Use the private security channel for vulnerabilities. 请勿上传真实数据、日志、路径或凭据。
+  - type: input
+    id: versions
+    attributes:
+      label: HuoShui, Python and OS versions / 版本
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal synthetic reproduction / 最小模拟复现
+      description: Use relative paths. Explain whether the source is local or HTTP.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed results, exit code / 预期和实测
+      description: If data integrity is in doubt, stop writes and keep an independent copy.
+    validations:
+      required: true

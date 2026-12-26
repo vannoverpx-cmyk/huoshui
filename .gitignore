@@ -33,3 +33,8 @@
 !/site/poster.png
 !/site/demo.gif
 !/site/.nojekyll
+
+!/.github/ISSUE_TEMPLATE/
+!/.github/ISSUE_TEMPLATE/*.yml
+!/.github/PULL_REQUEST_TEMPLATE.md
+!/.github/workflows/pypi.yml

@@ -72,6 +72,13 @@ def parser():
             )
         p.add_argument("--json", action="store_true", help="emit one JSON object")
         if name == "sync":
+            p.add_argument(
+                "--retries",
+                type=int,
+                choices=range(4),
+                default=0,
+                help="extra attempts after HTTP 502/503/504 without Retry-After",
+            )
             group = p.add_mutually_exclusive_group()
             group.add_argument(
                 "--dry-run",
@@ -102,7 +109,12 @@ def dispatch(a):
     if a.command == "manifest":
         return core.manifest(a.source)
     if a.command == "sync":
-        return core.sync(a.vault, dry_run=a.dry_run, accept_removals=a.accept_removals)
+        return core.sync(
+            a.vault,
+            dry_run=a.dry_run,
+            accept_removals=a.accept_removals,
+            retries=a.retries,
+        )
     if a.command == "restore":
         return core.restore(a.vault, a.destination, key=a.snapshot)
     return core.history(

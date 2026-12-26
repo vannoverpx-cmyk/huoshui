@@ -8,6 +8,10 @@
 
 Python 3.12+ · Windows / Linux / macOS · Standard library at runtime · Apache 2.0 · No telemetry
 
+[Maintainers](MAINTAINERS.md) · [Discussions](https://github.com/vannoverpx-cmyk/huoshui/discussions) · [Public feed tutorial and development retry guide](docs/field-guide.md)
+
+Stable downloads are 0.2.0. The main branch tracks 0.3.0.dev0.
+
 ## A 10 GiB dataset with a 10 MiB change
 
 In our loopback HTTP test, revising one of 1,024 files transferred only its 10 MiB body. Repeating the sync fetched zero file bodies. Each run also read 223,164 manifest bytes and verified local objects. [Results and reproducible benchmarks](docs/benchmarks.md)

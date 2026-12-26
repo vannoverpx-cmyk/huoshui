@@ -16,6 +16,10 @@ DEFAULT_BUDGET = 10 * 1024**3
 TIMEOUT = 30
 
 
+class TemporaryHTTPError(VaultError):
+    """A gateway rejected the GET before any response body was staged."""
+
+
 def endpoint(url, allow_http=False):
     require(
         isinstance(url, str)
@@ -122,6 +126,13 @@ class HTTPSource:
                 },
             )
             with conn.getresponse() as response:
+                if (
+                    response.status in (502, 503, 504)
+                    and "Retry-After" not in response.headers
+                ):
+                    raise TemporaryHTTPError(
+                        f"HTTP {response.status}; expected 200 (redirects disabled)"
+                    )
                 require(
                     response.status == 200,
                     f"HTTP {response.status}; expected 200 (redirects disabled)",

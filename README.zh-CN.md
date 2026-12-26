@@ -8,6 +8,10 @@
 
 Python 3.12+ · Windows / Linux / macOS · 运行时仅需标准库 · Apache 2.0 · 无遥测
 
+[维护说明](MAINTAINERS.md) · [讨论区](https://github.com/vannoverpx-cmyk/huoshui/discussions) · [公开数据示例与重试指南](docs/field-guide.md)
+
+正式版仍为 0.2.0，主分支为 0.3.0.dev0 开发版。
+
 ## 10 GiB 的数据，只修改了 10 MiB
 
 本机 HTTP 实验中，1,024 个文件只改一件，第二轮只传这件的 10 MiB 正文。第三轮无变化，正文传输为零。每轮另读 223,164 字节清单，仍需本地校验。[查看实测与复现脚本](docs/benchmarks.md)

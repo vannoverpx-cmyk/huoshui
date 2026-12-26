@@ -81,6 +81,70 @@ class RemoteTests(unittest.TestCase):
         self.addCleanup(thread.join, 2)
         self.addCleanup(self.server.shutdown)
 
+    def test_retry_after_gateway_error(self):
+        core.init_http(self.url, self.v, allow_http=True)
+        self.server.overrides["/series/a"] = (503, [])
+
+        def recover(seconds):
+            self.assertEqual(seconds, 1)
+            self.server.overrides.clear()
+            self.set_files({"a": b"new"})
+
+        with (
+            patch("huoshui.core.time.sleep", side_effect=recover) as wait,
+            redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(main(["sync", str(self.v), "--retries", "1"]), 0)
+        wait.assert_called_once()
+        self.assertEqual(self.server.calls.count(INDEX), 3)
+        core.restore(self.v, self.base / "copy")
+        self.assertEqual((self.base / "copy" / "a").read_bytes(), b"new")
+
+    def test_bounded_retry_preserves_history(self):
+        core.init_http(self.url, self.v, allow_http=True)
+        first = core.sync(self.v)
+        for status in (502, 503, 504):
+            self.server.overrides[INDEX] = (status, [])
+            with (
+                patch("huoshui.core.time.sleep") as wait,
+                self.assertRaises(VaultError),
+            ):
+                core.sync(self.v, retries=3)
+            self.assertEqual(
+                [item.args for item in wait.call_args_list], [(1,), (2,), (4,)]
+            )
+        self.assertEqual(core.head(self.v), first["snapshot"])
+        core.history(self.v, verify=True)
+
+    def test_no_implicit_or_unsafe_retries(self):
+        core.init_http(self.url, self.v, allow_http=True)
+        for code, headers, retries in [
+            (503, [], 0),
+            (503, [("Retry-After", "100")], 3),
+            (429, [], 3),
+            (404, [], 3),
+        ]:
+            self.server.overrides[INDEX] = (code, headers)
+            with (
+                patch("huoshui.core.time.sleep") as wait,
+                self.assertRaises(VaultError),
+            ):
+                core.sync(self.v, retries=retries)
+            wait.assert_not_called()
+        for bad in (-1, 4, True):
+            with self.assertRaises(VaultError):
+                core.sync(self.v, retries=bad)
+
+    def test_cancel_during_backoff(self):
+        core.init_http(self.url, self.v, allow_http=True)
+        self.server.overrides[INDEX] = (502, [])
+        with (
+            patch("huoshui.core.time.sleep", side_effect=KeyboardInterrupt),
+            redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(main(["sync", str(self.v), "--retries", "2"]), 130)
+        self.assertIsNone(core.head(self.v))
+
     def set_files(self, files, dirs=None):
         self.server.payloads = {INDEX: manifest(files, dirs)}
         self.server.payloads.update(
